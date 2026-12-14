@@ -23,7 +23,17 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
     const conn = await this.pool.getConnection();
     await conn.ping();
 
-    // Tinitiyak na may sapat na laki ang refresh_token column para sa JWT
+    await conn.query(`
+      CREATE TABLE IF NOT EXISTS users (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        username VARCHAR(255) NOT NULL UNIQUE,
+        password VARCHAR(255) NOT NULL,
+        role VARCHAR(50) NOT NULL DEFAULT 'user',
+        refresh_token TEXT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
+
     try {
       await conn.query('ALTER TABLE users ADD COLUMN refresh_token TEXT NULL');
     } catch {
